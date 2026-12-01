@@ -1,0 +1,15 @@
+[Unit]
+Description=tvhub: TV/snapcast source switching and LG-remote volume for CamillaDSP
+After=network-online.target camilladsp.service
+Wants=network-online.target camilladsp.service
+
+[Service]
+ExecStart=/opt/tvhub/.venv/bin/tvhub -c /etc/tvhub/config.yml
+DynamicUser=yes
+# Pairing key is stored in /var/lib/tvhub/client_key
+StateDirectory=tvhub
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

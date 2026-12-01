@@ -1,0 +1,50 @@
+# /etc/tvhub/config.yml
+
+tv:
+  # IP of the LG C4. Give it a fixed DHCP lease in your router.
+  host: 192.168.1.50
+  retry_interval: 5          # seconds between reconnect attempts when the TV is off
+
+camilladsp:
+  url: ws://127.0.0.1:1234   # matches "camilladsp -p 1234" in camilladsp.service
+  resync_interval: 10        # re-check CamillaDSP state every N seconds
+
+devices:
+  # S/PDIF input of the HiFiBerry Digi+ I/O (check: arecord -l)
+  spdif_device: "hw:CARD=sndrpihifiberry,DEV=0"
+  spdif_format: S32_LE
+  # Capture side of the ALSA Loopback (snapclient plays into side 0)
+  loopback_device: "hw:Loopback,1,0"
+  loopback_format: S32_LE
+  # The Topping E70 Velvet on USB. Check the card id with: aplay -l
+  dac_device: "hw:CARD=E70VELVET,DEV=0"
+  dac_format: S32_LE
+
+volume:
+  # How TV volume steps (0..100) map to CamillaDSP gain.
+  #   power:     dB = max_db + 20 * exponent * log10(v / 100)   (exponent 2 = 40*log10)
+  #   linear_db: dB = max_db - (100 - v) * db_per_step
+  # Run "tvhub --print-taper" to see the table.
+  taper: power
+  exponent: 2.0
+  db_per_step: 0.6
+  max_db: 0.0                # gain at TV volume 100 (the E70's own volume is the hard cap)
+  min_db: -80.0
+
+music:
+  # Fixed CamillaDSP gain for snapcast/Spotify/AirPlay. Adjust the actual
+  # music volume with the snapcast client volume in your web UI.
+  volume_db: -12.0
+
+switching:
+  settle_ms: 250             # muted pause while switching source
+
+api:
+  enabled: true
+  host: 127.0.0.1
+  port: 8787
+
+state_dir: /var/lib/tvhub
+# CamillaDSP templates. Default: the ones in the package,
+# /opt/tvhub/src/tvhub/camilladsp (edit those to tune chunksize etc.)
+# templates_dir: /opt/tvhub/src/tvhub/camilladsp

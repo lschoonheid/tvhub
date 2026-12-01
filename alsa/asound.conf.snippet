@@ -1,0 +1,17 @@
+# Append to /etc/asound.conf (install.sh does this if "pcm.music_out" is missing).
+# snapclient plays into "music_out"; CamillaDSP captures the other side of the Loopback.
+# The plug converts whatever snapclient sends to the fixed format CamillaDSP expects,
+# so the Loopback is always opened as 48 kHz / S32_LE / stereo.
+pcm.music_out {
+    type plug
+    slave {
+        pcm "hw:Loopback,0,0"
+        format S32_LE
+        rate 48000
+        channels 2
+    }
+    hint {
+        show on
+        description "Music -> CamillaDSP (tvhub loopback)"
+    }
+}

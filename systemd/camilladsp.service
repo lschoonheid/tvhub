@@ -1,0 +1,18 @@
+[Unit]
+Description=CamillaDSP (tvhub audio engine)
+After=sound.target
+Wants=sound.target
+
+[Service]
+# -w: start without a config and wait for tvhub to send one over the websocket
+ExecStart=/usr/local/bin/camilladsp -a 127.0.0.1 -p 1234 -w
+DynamicUser=yes
+SupplementaryGroups=audio
+# Let CamillaDSP raise its own thread priority for glitch-free audio
+LimitRTPRIO=95
+LimitMEMLOCK=infinity
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

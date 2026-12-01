@@ -1,0 +1,32 @@
+# CamillaDSP config for the TV source (template, rendered by tvhub).
+# TV optical -> HiFiBerry Digi+ I/O (S/PDIF in) -> USB DAC.
+# The S/PDIF input and the USB DAC run on different clocks, so the
+# asynchronous resampler + rate adjust keeps them in sync (no dropouts).
+# Placeholders (dollar-brace names) come from the "devices" section of /etc/tvhub/config.yml.
+# Format names are CamillaDSP v4 style (S32_LE). On CamillaDSP v3 use S32LE.
+title: "tvhub: TV (S/PDIF)"
+devices:
+  samplerate: 48000
+  capture_samplerate: 48000
+  chunksize: 1024
+  enable_rate_adjust: true
+  adjust_period: 10
+  target_level: 1024
+  volume_ramp_time: 150
+  # Stop sending to the DAC after 30 s of digital silence, so the E70 can
+  # drop to standby (and the RH545s follow).
+  silence_threshold: -100
+  silence_timeout: 30
+  resampler:
+    type: AsyncSinc
+    profile: Balanced
+  capture:
+    type: Alsa
+    channels: 2
+    device: "${spdif_device}"
+    format: ${spdif_format}
+  playback:
+    type: Alsa
+    channels: 2
+    device: "${dac_device}"
+    format: ${dac_format}
