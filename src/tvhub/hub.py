@@ -47,7 +47,7 @@ DEFAULTS: dict[str, Any] = {
         "spdif_format": "S32_LE",
         "loopback_device": "hw:Loopback,1,0",
         "loopback_format": "S32_LE",
-        "loopback_samplerate": 44100,
+        "loopback_samplerate": 48000,
         "dac_device": "hw:CARD=Velvet,DEV=0",
         "dac_format": "S32_LE",
     },

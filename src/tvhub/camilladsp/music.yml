@@ -3,13 +3,14 @@
 # Loopback capture side -> USB DAC.
 # The Loopback runs on the system clock and the DAC on its own USB clock,
 # so rate adjust + async resampler keep them in sync.
-# Runs at the snapcast rate (44.1 kHz) end to end, so music is never resampled
-# by ALSA's plug (which would use its low-quality linear converter).
+# Everything runs at 48 kHz (snapserver, Loopback, DAC), the same as the TV config,
+# so nothing resamples music and the DAC never changes rate on a switch.
+# The async resampler only absorbs the clock drift.
 # Placeholders (dollar-brace names) come from the "devices" section of /etc/tvhub/config.yml.
 # Format names are CamillaDSP v4 style (S32_LE). On CamillaDSP v3 use S32LE.
 title: "tvhub: music (snapcast)"
 devices:
-  samplerate: ${loopback_samplerate}
+  samplerate: 48000
   capture_samplerate: ${loopback_samplerate}
   chunksize: 1024
   enable_rate_adjust: true

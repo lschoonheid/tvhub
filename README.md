@@ -13,7 +13,8 @@ LG webOS API (power, volume, mute) --> tvhub -----+
 How it works:
 
 * The TV's optical output is fixed level, but in **LG Sound Sync (Optical)** mode the TV still keeps a volume number. tvhub reads it over the TV's network API and sets the gain in CamillaDSP (32-bit float, so no lost resolution).
-* **TV on**: CamillaDSP captures the S/PDIF input (48 kHz). **TV off or standby**: it captures the loopback that snapclient plays into (Spotify, AirPlay, snapcast), at 44.1 kHz so music is never resampled by ALSA.
+* **TV on**: CamillaDSP captures the S/PDIF input (48 kHz). **TV off or standby**: it captures the loopback that snapclient plays into (Spotify, AirPlay, snapcast).
+* Everything runs at **48 kHz**: the TV, snapserver, the loopback and the E70. Nothing resamples music, and the E70 never changes rate on a switch.
 * Switching is muted for 250 ms to avoid pops. Clock drift between the sources and the E70 is handled by CamillaDSP's rate adjust and async resampler.
 * CamillaDSP starts muted at -40 dB; tvhub sets the volume before it unmutes.
 * Everything stays digital until the E70.
@@ -47,7 +48,7 @@ Tested on a Raspberry Pi 5 with Raspberry Pi OS Trixie (Python 3.13).
 4. **Config.** Check `/etc/tvhub/config.yml`:
    * `tv.host`: the TV's IP. Give it a fixed DHCP lease in the router.
    * `devices`: card ids `Audio` (S2 Digi) and `Velvet` (E70) are the defaults.
-   * `/etc/asound.conf`: the installer only adds `pcm.music_out` if it is missing. If you installed an older version, make sure its `rate` is 44100.
+   * `/etc/asound.conf`: the installer only adds `pcm.music_out` if it is missing. Its `rate` must be 48000, like the snapserver `sampleformat`.
 
 5. **Snapclient** plays into the loopback instead of a sound card. In `/etc/default/snapclient`:
    ```
@@ -56,6 +57,7 @@ Tested on a Raspberry Pi 5 with Raspberry Pi OS Trixie (Python 3.13).
    ```
    sudo systemctl restart snapclient
    ```
+   Every snapserver source needs `sampleformat=48000:...` in `/etc/snapserver.conf`, and each source must really deliver 48 kHz. For AirPlay that means `output_rate = 48000;` in the `stdout` section of `/etc/shairport-sync.conf` (shairport-sync resamples with soxr). Otherwise AirPlay plays too fast.
 
 6. **Start and pair.** Turn the TV on, then:
    ```

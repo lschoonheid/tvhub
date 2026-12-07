@@ -95,8 +95,8 @@ for card in Audio Velvet; do
     echo "    ALSA card $card: MISSING (Audio = HiFime S2 Digi, Velvet = E70). Plugged in? See aplay -l / arecord -l"
   fi
 done
-if ! grep -qs "rate 44100" /etc/asound.conf; then
-  echo "    WARNING: pcm.music_out in /etc/asound.conf is not at 44100 Hz; update it from alsa/asound.conf.snippet"
+if ! grep -qs "rate 48000" /etc/asound.conf; then
+  echo "    WARNING: pcm.music_out in /etc/asound.conf is not at 48000 Hz; update it from alsa/asound.conf.snippet"
 fi
 
 cat <<EOF

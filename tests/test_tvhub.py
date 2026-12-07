@@ -39,8 +39,9 @@ def test_render() -> None:
     assert "${" not in tv and "${" not in music
     assert 'device: "hw:CARD=Audio,DEV=0"' in tv and 'device: "hw:CARD=Velvet,DEV=0"' in tv
     assert "samplerate: 48000" in tv
-    # music stays at the snapcast rate, so ALSA's plug never resamples it
-    assert "  samplerate: 44100" in music and "capture_samplerate: 44100" in music
+    # everything at 48 kHz: the DAC never changes rate when switching sources
+    for cfg_text in (tv, music):
+        assert "  samplerate: 48000" in cfg_text and "capture_samplerate: 48000" in cfg_text
     assert 'device: "hw:Loopback,1,0"' in music
 
 
@@ -93,7 +94,7 @@ async def run_switching() -> None:
     assert hub.active == "music", hub.status()
     assert ("SetVolume", -12.0) in fake.log
     assert fake.log[-1] == ("SetMute", False)
-    assert "title: \"tvhub: music" in [a for c, a in fake.log if c == "SetConfig"][0]
+    assert 'title: "tvhub: music' in [a for c, a in fake.log if c == "SetConfig"][0]
 
     # 2. TV turns on at volume 25 -> tv config, 40*log10(0.25) = -24.08 dB
     fake.log.clear()

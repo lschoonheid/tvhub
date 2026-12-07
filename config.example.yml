@@ -16,8 +16,8 @@ devices:
   # Capture side of the ALSA Loopback (snapclient plays into side 0)
   loopback_device: "hw:Loopback,1,0"
   loopback_format: S32_LE
-  # Must match "rate" of pcm.music_out in /etc/asound.conf (snapserver streams are 44.1 kHz)
-  loopback_samplerate: 44100
+  # Must match "rate" of pcm.music_out in /etc/asound.conf and the snapserver sampleformat
+  loopback_samplerate: 48000
   # The Topping E70 Velvet on USB. Its card id is "Velvet" (check: aplay -l)
   dac_device: "hw:CARD=Velvet,DEV=0"
   dac_format: S32_LE
