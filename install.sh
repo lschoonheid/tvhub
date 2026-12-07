@@ -6,8 +6,6 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PREFIX=/opt/tvhub
 ETC=/etc/tvhub
-BOOTCFG=/boot/firmware/config.txt
-[[ -f $BOOTCFG ]] || BOOTCFG=/boot/config.txt
 
 [[ $EUID -eq 0 ]] || { echo "run as root: sudo $0"; exit 1; }
 
@@ -52,7 +50,7 @@ echo "==> config"
 install -d "$ETC"
 if [[ ! -f $ETC/config.yml ]]; then
   install -m 0644 "$HERE/config.example.yml" "$ETC/config.yml"
-  echo "    created $ETC/config.yml (edit tv.host and devices.dac_device!)"
+  echo "    created $ETC/config.yml (check tv.host and the devices section!)"
 else
   echo "    keeping existing $ETC/config.yml"
 fi
@@ -86,20 +84,25 @@ if [[ -x /usr/local/bin/camilladsp ]]; then
   echo "    camilladsp: $(/usr/local/bin/camilladsp --version 2>/dev/null || echo installed)"
 else
   echo "    MISSING /usr/local/bin/camilladsp"
-  echo "    Download camilladsp-linux-aarch64.tar.gz from"
-  echo "    https://github.com/HEnquist/camilladsp/releases, then:"
+  echo "    Install CamillaDSP v4 (tested: v4.1.3):"
+  echo "      curl -fLO https://github.com/HEnquist/camilladsp/releases/download/v4.1.3/camilladsp-linux-aarch64.tar.gz"
   echo "      sudo tar -xzf camilladsp-linux-aarch64.tar.gz -C /usr/local/bin"
 fi
-if grep -qs "^dtoverlay=hifiberry-digi" "$BOOTCFG"; then
-  echo "    $BOOTCFG: hifiberry-digi overlay present"
-else
-  echo "    ADD to $BOOTCFG and reboot:  dtoverlay=hifiberry-digi"
+for card in Audio Velvet; do
+  if [[ -e /proc/asound/$card ]]; then
+    echo "    ALSA card $card: present"
+  else
+    echo "    ALSA card $card: MISSING (Audio = HiFime S2 Digi, Velvet = E70). Plugged in? See aplay -l / arecord -l"
+  fi
+done
+if ! grep -qs "rate 44100" /etc/asound.conf; then
+  echo "    WARNING: pcm.music_out in /etc/asound.conf is not at 44100 Hz; update it from alsa/asound.conf.snippet"
 fi
 
 cat <<EOF
 
 Next steps (see README.md):
-  1. Edit $ETC/config.yml: tv.host and devices.dac_device (aplay -l).
+  1. Check $ETC/config.yml: tv.host and the devices section (aplay -l, arecord -l).
   2. Point snapclient at the loopback: in /etc/default/snapclient add
        --soundcard music_out   to SNAPCLIENT_OPTS, then: sudo systemctl restart snapclient
   3. sudo systemctl restart camilladsp tvhub

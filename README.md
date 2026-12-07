@@ -3,7 +3,7 @@
 Turns the Raspberry Pi into the digital hub between the LG C4, snapcast and the Topping E70 Velvet, so the **LG remote controls the volume** and the TV always wins over music.
 
 ```
-LG C4 --optical--> HiFiBerry Digi+ I/O --+
+LG C4 --optical--> HiFime S2 Digi --USB--+
                                          +--> CamillaDSP --USB--> E70 Velvet --XLR--> RH545 MFB
 snapserver -> snapclient -> Loopback ----+        ^
                                                   | SetConfig / SetVolume / SetMute
@@ -13,26 +13,26 @@ LG webOS API (power, volume, mute) --> tvhub -----+
 How it works:
 
 * The TV's optical output is fixed level, but in **LG Sound Sync (Optical)** mode the TV still keeps a volume number. tvhub reads it over the TV's network API and sets the gain in CamillaDSP (32-bit float, so no lost resolution).
-* **TV on**: CamillaDSP captures the S/PDIF input. **TV off or standby**: it captures the loopback that snapclient plays into (Spotify, AirPlay, snapcast).
-* Switching is muted for 250 ms to avoid pops. Clock drift between the TV and the E70 is handled by CamillaDSP's rate adjust and async resampler.
+* **TV on**: CamillaDSP captures the S/PDIF input (48 kHz). **TV off or standby**: it captures the loopback that snapclient plays into (Spotify, AirPlay, snapcast), at 44.1 kHz so music is never resampled by ALSA.
+* Switching is muted for 250 ms to avoid pops. Clock drift between the sources and the E70 is handled by CamillaDSP's rate adjust and async resampler.
+* CamillaDSP starts muted at -40 dB; tvhub sets the volume before it unmutes.
 * Everything stays digital until the E70.
 
 ## Hardware
 
-* HiFiBerry **Digi+ I/O** (S/PDIF in and out HAT, about €60 at Kiwi Electronics). The plain Digi+ has no input.
-* Toslink cable from the TV to the Digi+ I/O input.
-* USB cable from the Pi to the E70 Velvet.
+Tested on a Raspberry Pi 5 with Raspberry Pi OS Trixie (Python 3.13).
+
+* HiFime **S2 Digi** (SA9227), USB S/PDIF receiver. ALSA card id `Audio`.
+* Toslink cable from the TV to the S2 Digi optical input.
+* Topping E70 Velvet on USB. ALSA card id `Velvet`.
 
 ## Install
 
-1. **Overlay.** Add to `/boot/firmware/config.txt`, then reboot:
-   ```
-   dtoverlay=hifiberry-digi
-   ```
-   `arecord -l` should now list `sndrpihifiberry`.
+1. **USB devices.** Plug in the S2 Digi and the E70. `arecord -l` should list `Audio` (SA9227), `aplay -l` should list `Velvet`.
 
-2. **CamillaDSP.** Download the binary from https://github.com/HEnquist/camilladsp/releases (`camilladsp-linux-aarch64.tar.gz` for 64-bit Pi OS, the `armv7` build for 32-bit):
+2. **CamillaDSP v4** (tested: v4.1.3, 64-bit Pi OS):
    ```
+   curl -fLO https://github.com/HEnquist/camilladsp/releases/download/v4.1.3/camilladsp-linux-aarch64.tar.gz
    sudo tar -xzf camilladsp-linux-aarch64.tar.gz -C /usr/local/bin
    camilladsp --version
    ```
@@ -44,9 +44,10 @@ How it works:
    ```
    It is safe to run again. It copies the project to `/opt/tvhub` and runs `uv sync` from `uv.lock`, so the Pi gets exactly the tested package versions in `/opt/tvhub/.venv`. tvhub needs Python 3.12 or newer; on Bookworm (3.11) uv downloads one into `/opt/tvhub/.python`. The installer also creates `/etc/tvhub/config.yml` if missing, sets up the ALSA loopback and the `music_out` device, and enables both systemd services.
 
-4. **Config.** Edit `/etc/tvhub/config.yml`:
+4. **Config.** Check `/etc/tvhub/config.yml`:
    * `tv.host`: the TV's IP. Give it a fixed DHCP lease in the router.
-   * `devices.dac_device`: check the E70's card name with `aplay -l` (expected `E70VELVET`).
+   * `devices`: card ids `Audio` (S2 Digi) and `Velvet` (E70) are the defaults.
+   * `/etc/asound.conf`: the installer only adds `pcm.music_out` if it is missing. If you installed an older version, make sure its `rate` is 44100.
 
 5. **Snapclient** plays into the loopback instead of a sound card. In `/etc/default/snapclient`:
    ```
@@ -117,7 +118,7 @@ Accept the prompt on the TV, then press volume and mute on the remote. You want 
 
 ```
 # S/PDIF input: play something on the TV, should finish after 5 s with a non-silent file
-arecord -D hw:CARD=sndrpihifiberry,DEV=0 -f S32_LE -r 48000 -c 2 -d 5 /tmp/t.wav
+arecord -D hw:CARD=Audio,DEV=0 -f S32_LE -r 48000 -c 2 -d 5 /tmp/t.wav
 
 # Rendered CamillaDSP configs, validated by CamillaDSP itself
 cd /tmp
@@ -133,7 +134,7 @@ uv run pytest
 
 | Symptom | Check |
 |---|---|
-| `arecord` hangs | No S/PDIF signal or wrong rate. TV playing? Digital Sound Output on PCM? Toslink in the **input** of the Digi+ I/O? |
+| `arecord` silent or hangs | No S/PDIF signal or wrong rate. TV playing? Digital Sound Output on PCM? Toslink seated in the S2 Digi? |
 | No TV sound, logs fine | `journalctl -u camilladsp`. A format error usually means the v3/v4 naming below. |
 | `Invalid sample format` | CamillaDSP v3 uses `S32LE`, v4 uses `S32_LE`. Change the three `*_format` values in the config. |
 | snapclient "device busy" | snapclient must use `music_out`, never the E70 directly. CamillaDSP owns the E70. |

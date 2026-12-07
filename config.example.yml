@@ -2,7 +2,7 @@
 
 tv:
   # IP of the LG C4. Give it a fixed DHCP lease in your router.
-  host: 192.168.1.50
+  host: 192.168.1.56
   retry_interval: 5          # seconds between reconnect attempts when the TV is off
 
 camilladsp:
@@ -10,14 +10,16 @@ camilladsp:
   resync_interval: 10        # re-check CamillaDSP state every N seconds
 
 devices:
-  # S/PDIF input of the HiFiBerry Digi+ I/O (check: arecord -l)
-  spdif_device: "hw:CARD=sndrpihifiberry,DEV=0"
+  # HiFime S2 Digi (SA9227) USB S/PDIF receiver. Its ALSA card id is "Audio" (check: arecord -l)
+  spdif_device: "hw:CARD=Audio,DEV=0"
   spdif_format: S32_LE
   # Capture side of the ALSA Loopback (snapclient plays into side 0)
   loopback_device: "hw:Loopback,1,0"
   loopback_format: S32_LE
-  # The Topping E70 Velvet on USB. Check the card id with: aplay -l
-  dac_device: "hw:CARD=E70VELVET,DEV=0"
+  # Must match "rate" of pcm.music_out in /etc/asound.conf (snapserver streams are 44.1 kHz)
+  loopback_samplerate: 44100
+  # The Topping E70 Velvet on USB. Its card id is "Velvet" (check: aplay -l)
+  dac_device: "hw:CARD=Velvet,DEV=0"
   dac_format: S32_LE
 
 volume:

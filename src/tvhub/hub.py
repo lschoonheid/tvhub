@@ -1,7 +1,7 @@
 """tvhub: make the Raspberry Pi the digital hub between an LG webOS TV and a USB DAC.
 
 Audio paths (both end in CamillaDSP, which owns the USB DAC):
-  TV optical  -> S/PDIF input (Digi+ I/O or USB) -> CamillaDSP "tv" config    -> USB DAC
+  TV optical  -> USB S/PDIF receiver (S2 Digi)  -> CamillaDSP "tv" config    -> USB DAC
   snapclient  -> ALSA Loopback                   -> CamillaDSP "music" config -> USB DAC
 
 What this daemon does:
@@ -43,11 +43,12 @@ DEFAULTS: dict[str, Any] = {
     "tv": {"host": None, "retry_interval": 5},
     "camilladsp": {"url": "ws://127.0.0.1:1234", "resync_interval": 10},
     "devices": {
-        "spdif_device": "hw:CARD=sndrpihifiberry,DEV=0",
+        "spdif_device": "hw:CARD=Audio,DEV=0",
         "spdif_format": "S32_LE",
         "loopback_device": "hw:Loopback,1,0",
         "loopback_format": "S32_LE",
-        "dac_device": "hw:CARD=E70VELVET,DEV=0",
+        "loopback_samplerate": 44100,
+        "dac_device": "hw:CARD=Velvet,DEV=0",
         "dac_format": "S32_LE",
     },
     "volume": {

@@ -5,7 +5,9 @@ Wants=sound.target
 
 [Service]
 # -w: start without a config and wait for tvhub to send one over the websocket
-ExecStart=/usr/local/bin/camilladsp -a 127.0.0.1 -p 1234 -w
+# --mute --gain=-40: start muted at -40 dB, so a restart can never blast the speakers.
+#            tvhub sets the real volume, then unmutes.
+ExecStart=/usr/local/bin/camilladsp -a 127.0.0.1 -p 1234 -w --mute --gain=-40
 DynamicUser=yes
 SupplementaryGroups=audio
 # Let CamillaDSP raise its own thread priority for glitch-free audio

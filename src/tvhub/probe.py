@@ -2,7 +2,7 @@
 
 Run from the tvhub folder on any computer on the same network as the TV:
 
-    uv run tv-volume-probe 192.168.1.50
+    uv run tv-volume-probe 192.168.1.56
 
 Accept the pairing prompt on the TV, then press volume up/down and mute on the
 LG remote. Every change is printed. What to look for:

@@ -32,6 +32,18 @@ def test_taper() -> None:
     print("taper ok")
 
 
+def test_render() -> None:
+    cfg = tvhub.load_config(None)
+    hub = tvhub.Hub(cfg, dsp=None)  # type: ignore[arg-type]
+    tv, music = hub.render("tv"), hub.render("music")
+    assert "${" not in tv and "${" not in music
+    assert 'device: "hw:CARD=Audio,DEV=0"' in tv and 'device: "hw:CARD=Velvet,DEV=0"' in tv
+    assert "samplerate: 48000" in tv
+    # music stays at the snapcast rate, so ALSA's plug never resamples it
+    assert "  samplerate: 44100" in music and "capture_samplerate: 44100" in music
+    assert 'device: "hw:Loopback,1,0"' in music
+
+
 class FakeCamilla:
     def __init__(self) -> None:
         self.log: list[tuple[str, object]] = []

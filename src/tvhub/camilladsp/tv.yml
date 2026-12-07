@@ -1,6 +1,6 @@
 # CamillaDSP config for the TV source (template, rendered by tvhub).
-# TV optical -> HiFiBerry Digi+ I/O (S/PDIF in) -> USB DAC.
-# The S/PDIF input and the USB DAC run on different clocks, so the
+# TV optical -> HiFime S2 Digi (USB S/PDIF receiver) -> USB DAC.
+# The S/PDIF receiver and the USB DAC run on different clocks, so the
 # asynchronous resampler + rate adjust keeps them in sync (no dropouts).
 # Placeholders (dollar-brace names) come from the "devices" section of /etc/tvhub/config.yml.
 # Format names are CamillaDSP v4 style (S32_LE). On CamillaDSP v3 use S32LE.
