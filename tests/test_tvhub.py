@@ -43,6 +43,8 @@ def test_render() -> None:
     for cfg_text in (tv, music):
         assert "  samplerate: 48000" in cfg_text and "capture_samplerate: 48000" in cfg_text
     assert 'device: "hw:Loopback,1,0"' in music
+    # Loopback supports rate adjust, so music needs no resampler; the S/PDIF input does
+    assert "resampler:" not in music and "AsyncSinc" in tv
 
 
 class FakeCamilla:

@@ -1,11 +1,11 @@
 # CamillaDSP config for the music source (template, rendered by tvhub).
 # snapclient -> ALSA Loopback (playback side, via the "music_out" PCM) ->
 # Loopback capture side -> USB DAC.
-# The Loopback runs on the system clock and the DAC on its own USB clock,
-# so rate adjust + async resampler keep them in sync.
 # Everything runs at 48 kHz (snapserver, Loopback, DAC), the same as the TV config,
-# so nothing resamples music and the DAC never changes rate on a switch.
-# The async resampler only absorbs the clock drift.
+# so the DAC never changes rate on a switch. The Loopback runs on the system clock
+# and the DAC on its own USB clock; CamillaDSP absorbs the drift by adjusting the
+# Loopback's own rate ("PCM Rate Shift"), so no resampler is needed and music
+# passes through untouched apart from volume.
 # Placeholders (dollar-brace names) come from the "devices" section of /etc/tvhub/config.yml.
 # Format names are CamillaDSP v4 style (S32_LE). On CamillaDSP v3 use S32LE.
 title: "tvhub: music (snapcast)"
@@ -19,9 +19,6 @@ devices:
   volume_ramp_time: 150
   silence_threshold: -100
   silence_timeout: 30
-  resampler:
-    type: AsyncSinc
-    profile: Balanced
   capture:
     type: Alsa
     channels: 2
