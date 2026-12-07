@@ -30,7 +30,9 @@ volume:
   taper: power
   exponent: 2.0
   db_per_step: 0.6
-  max_db: 0.0                # gain at TV volume 100 (the E70's own volume is the hard cap)
+  # Gain at TV volume 100 (the E70's own volume is the hard cap). Keep some headroom:
+  # the TV sends near 0 dBFS and the resampler overshoots slightly, which clips at 0 dB.
+  max_db: -3.0
   min_db: -80.0
 
 music:

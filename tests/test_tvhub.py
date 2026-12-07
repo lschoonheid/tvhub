@@ -16,7 +16,8 @@ from tvhub import hub as tvhub  # noqa: E402
 
 
 def test_taper() -> None:
-    v = tvhub.DEFAULTS["volume"]
+    assert tvhub.tv_volume_to_db(100, tvhub.DEFAULTS["volume"]) == -3.0  # default headroom
+    v = dict(tvhub.DEFAULTS["volume"], max_db=0.0)
     assert tvhub.tv_volume_to_db(0, v) is None
     assert tvhub.tv_volume_to_db(None, v) is None
     assert tvhub.tv_volume_to_db(-1, v) is None  # 'no level' on plain optical -> mute
@@ -98,7 +99,7 @@ async def run_switching() -> None:
     assert fake.log[-1] == ("SetMute", False)
     assert 'title: "tvhub: music' in [a for c, a in fake.log if c == "SetConfig"][0]
 
-    # 2. TV turns on at volume 25 -> tv config, 40*log10(0.25) = -24.08 dB
+    # 2. TV turns on at volume 25 -> tv config, -3 + 40*log10(0.25) = -27.08 dB
     fake.log.clear()
     await hub.on_tv_state(SimpleNamespace(is_on=True, volume=25, muted=False, sound_output="external_optical"))
     await settle()
@@ -106,14 +107,14 @@ async def run_switching() -> None:
     cmds = [c for c, _ in fake.log]
     assert cmds[0] == "SetMute" and fake.log[0][1] is True, fake.log  # muted before switching
     assert "SetConfig" in cmds
-    assert ("SetVolume", -24.08) in fake.log
+    assert ("SetVolume", -27.08) in fake.log
     assert fake.log[-1] == ("SetMute", False)
 
     # 3. LG remote: volume up, then mute, then unmute
     fake.log.clear()
     await hub.on_tv_state(SimpleNamespace(is_on=True, volume=26, muted=False))
     await settle()
-    assert fake.log == [("SetVolume", -23.4)], fake.log
+    assert fake.log == [("SetVolume", -26.4)], fake.log
     await hub.on_tv_state(SimpleNamespace(is_on=True, volume=26, muted=True))
     await settle()
     assert fake.log[-1] == ("SetMute", True)

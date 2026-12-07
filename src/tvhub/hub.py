@@ -55,7 +55,7 @@ DEFAULTS: dict[str, Any] = {
         "taper": "power",  # power | linear_db
         "exponent": 2.0,  # power taper: dB = 20 * exponent * log10(v / 100)
         "db_per_step": 0.6,  # linear_db taper: dB = -(100 - v) * db_per_step
-        "max_db": 0.0,  # CamillaDSP volume at TV volume 100
+        "max_db": -3.0,  # CamillaDSP volume at TV volume 100 (headroom: resampler overshoot clips at 0 dB)
         "min_db": -80.0,  # floor; TV volume 0 always mutes
     },
     "music": {"volume_db": -12.0},

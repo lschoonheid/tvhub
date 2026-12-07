@@ -81,11 +81,13 @@ Tested on a Raspberry Pi 5 with Raspberry Pi OS Trixie (Python 3.13).
 
 ## Volume
 
-* **TV source**: TV volume 0 to 100 maps to CamillaDSP gain with a power curve (`dB = 40 * log10(v/100)`), which feels similar to an analogue pot:
+* **TV source**: TV volume 0 to 100 maps to CamillaDSP gain with a power curve (`dB = -3 + 40 * log10(v/100)`), which feels similar to an analogue pot:
 
   | TV | 5 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
   |---|---|---|---|---|---|---|---|---|---|---|---|
-  | dB | -52 | -40 | -28 | -20.9 | -15.9 | -12 | -8.9 | -6.2 | -3.9 | -1.8 | 0 |
+  | dB | -55 | -43 | -31 | -23.9 | -18.9 | -15 | -11.9 | -9.2 | -6.9 | -4.8 | -3 |
+
+  The TV's optical output is fixed level and peaks near 0 dBFS, so `max_db` is -3 dB: at 0 dB the resampler's small overshoot clips.
 
   Mute on the remote mutes CamillaDSP. Volume 0 is treated as mute.
 * **Music source**: fixed at `music.volume_db` (-12 dB). Set the music level with the snapcast volume in your web UI.
